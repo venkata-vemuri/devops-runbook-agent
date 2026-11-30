@@ -22,3 +22,9 @@ def test_search_state_lock():
 def test_search_unrelated_returns_nothing():
     r = Retriever.from_dir("docs")
     assert r.search("zzzz qqqq", k=3) == []
+
+
+def test_search_drops_chunks_from_unrelated_documents():
+    r = Retriever.from_dir("docs")
+    results = r.search("How do I fix a Terraform state lock?", k=4)
+    assert results and all("terraform-state-lock" in c.source for c in results)

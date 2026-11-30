@@ -69,9 +69,22 @@ class Retriever:
     def from_dir(cls, docs_dir: str | Path) -> "Retriever":
         return cls(load_chunks(docs_dir))
 
-    def search(self, query: str, k: int = 4) -> list[Chunk]:
+    def search(self, query: str, k: int = 4, doc_ratio: float = 0.5) -> list[Chunk]:
+        """Top-k chunks by BM25, keeping only chunks from documents that are relevant overall.
+
+        A single chunk can score high by accident (for example the word "fix" matching a
+        "Fix" heading in an unrelated runbook). So each document gets a score, the sum of its
+        chunk scores, and documents scoring below doc_ratio x the best document are dropped.
+        """
         if not self._index:
             return []
         scores = self._index.get_scores(tokenize(query))
+        doc_scores: dict[str, float] = {}
+        for chunk, score in zip(self.chunks, scores):
+            doc_scores[chunk.source] = doc_scores.get(chunk.source, 0.0) + max(score, 0.0)
+        best = max(doc_scores.values(), default=0.0)
+        if best <= 0:
+            return []
+        keep = {src for src, total in doc_scores.items() if total >= doc_ratio * best}
         ranked = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
-        return [self.chunks[i] for i in ranked[:k] if scores[i] > 0]
+        return [self.chunks[i] for i in ranked if scores[i] > 0 and self.chunks[i].source in keep][:k]
