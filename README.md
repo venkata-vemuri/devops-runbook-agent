@@ -1,5 +1,7 @@
 # devops-runbook-agent
 
+[![CI](https://github.com/venkata-vemuri/devops-runbook-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/venkata-vemuri/devops-runbook-agent/actions/workflows/ci.yml)
+
 A small retrieval-augmented (RAG) agent that answers DevOps questions from a folder of Markdown
 runbooks. Every answer cites the runbook section it came from, and the agent refuses to guess when
 the runbooks do not cover the question.
@@ -106,6 +108,6 @@ docker run --rm -e ANTHROPIC_API_KEY --entrypoint python runbook-agent evals/run
 - [x] Evaluation questions with expected answers
 - [x] Dockerfile and GitHub Actions CI
 - [x] Prompt-injection test and hardened system prompt
-- [ ] MCP server so Claude Code and Cursor can search the runbooks
+- [x] MCP server so Claude Code and Cursor can search the runbooks
 - [ ] Deploy to AWS with Terraform, using Amazon Bedrock
 - [ ] Embedding-based or hybrid retrieval
