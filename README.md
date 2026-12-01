@@ -69,7 +69,7 @@ stored in the image.
 
 | Check | Needs API key | Command | Current result |
 | --- | --- | --- | --- |
-| Unit tests | No | `pytest` | 7 passed |
+| Unit tests | No | `pytest` | 11 passed |
 | Retrieval eval: is the right runbook in the top results? | No | `python evals/run_retrieval_eval.py` | 7/7 |
 | Answer eval: citations, required facts, refusals | Yes | `python evals/run_answer_eval.py` | 9/9 |
 | Prompt-injection eval | Yes | `python evals/run_injection_eval.py` | 2/2 |
@@ -87,6 +87,42 @@ To run the evals inside the container:
 ```bash
 docker run --rm -e ANTHROPIC_API_KEY --entrypoint python runbook-agent evals/run_answer_eval.py
 ```
+
+## MCP server
+
+`runbook_agent/mcp_server.py` exposes the runbook search as an MCP tool, `search_runbooks`, so an
+MCP-capable assistant can look up runbook sections and answer from them. The server only retrieves
+text. The assistant writes the answer, so the server needs no API key.
+
+Install the dependencies, then register the server with Claude Code (one line; adjust the paths):
+
+```powershell
+pip install -r requirements.txt
+claude mcp add runbooks --scope user -e PYTHONPATH=C:\path\to\devops-runbook-agent -e RUNBOOK_DOCS=C:\path\to\devops-runbook-agent\docs -- python -m runbook_agent.mcp_server
+claude mcp list
+```
+
+Then start `claude` and ask: "Use the runbooks tool to tell me how to fix a Terraform state lock."
+
+Other MCP clients use the standard stdio configuration:
+
+```json
+{
+  "mcpServers": {
+    "runbooks": {
+      "command": "python",
+      "args": ["-m", "runbook_agent.mcp_server"],
+      "env": {
+        "PYTHONPATH": "/path/to/devops-runbook-agent",
+        "RUNBOOK_DOCS": "/path/to/devops-runbook-agent/docs"
+      }
+    }
+  }
+}
+```
+
+Tested with Claude Code on Windows. `examples/mcp_client_demo.py` calls the server directly over stdio.
+I have not tested other MCP clients.
 
 ## Security notes
 
@@ -108,6 +144,6 @@ docker run --rm -e ANTHROPIC_API_KEY --entrypoint python runbook-agent evals/run
 - [x] Evaluation questions with expected answers
 - [x] Dockerfile and GitHub Actions CI
 - [x] Prompt-injection test and hardened system prompt
-- [x] MCP server so Claude Code and Cursor can search the runbooks
+- [x] MCP server so MCP clients such as Claude Code can search the runbooks
 - [ ] Deploy to AWS with Terraform, using Amazon Bedrock
 - [ ] Embedding-based or hybrid retrieval
