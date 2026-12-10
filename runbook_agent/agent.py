@@ -2,8 +2,7 @@
 import os
 from dataclasses import dataclass
 
-import anthropic
-
+from .llm import make_client
 from .retriever import Chunk, Retriever
 
 MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-5-5")
@@ -33,7 +32,7 @@ def ask(question: str, retriever: Retriever, client=None, k: int = 4) -> Answer:
     if not chunks:
         return Answer("I could not find that in the docs.", [])
 
-    client = client or anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
+    client = client or make_client()  # LLM_PROVIDER: 'anthropic' (default) or 'bedrock'
     prompt = f"Sources:\n\n{build_context(chunks)}\n\nQuestion: {question}"
     response = client.messages.create(
         model=MODEL,

@@ -1,9 +1,11 @@
-name: CI
-
+﻿name: CI
 on:
   push:
     branches: [main]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -29,3 +31,15 @@ jobs:
         run: docker build -t runbook-agent .
       - name: Smoke test (no API key, expects the refusal path)
         run: docker run --rm runbook-agent "How do I renew an SSL certificate?"
+
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false
+      - run: terraform validate
