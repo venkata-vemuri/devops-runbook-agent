@@ -95,9 +95,13 @@ def run_agent(task: str, retriever: Retriever, client=None, system: str = ASK_SY
 
         if not calls:
             text = "".join(b.text for b in response.content if getattr(b, "type", "text") == "text")
+            if not text.strip():
+                text = "The model returned no answer."
             return Answer(text=text, sources=seen, input_tokens=tokens_in, output_tokens=tokens_out)
 
-        messages.append({"role": "assistant", "content": [_block_to_dict(b) for b in response.content]})
+        # The API rejects empty text blocks, and a model can emit one next to a tool call: drop them.
+        kept = [b for b in response.content if getattr(b, "type", "text") == "tool_use" or getattr(b, "text", "").strip()]
+        messages.append({"role": "assistant", "content": [_block_to_dict(b) for b in kept]})
         results = []
         for call in calls:
             if call.name == "search_runbooks":

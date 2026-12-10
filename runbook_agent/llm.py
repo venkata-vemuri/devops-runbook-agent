@@ -33,7 +33,9 @@ class BedrockClient:
         converse_messages = []
         for m in messages:
             content = m["content"]
-            blocks = [{"text": content}] if isinstance(content, str) else [self._to_converse_block(b) for b in content]
+            blocks = [{"text": content}] if isinstance(content, str) else [
+                self._to_converse_block(b) for b in content if b.get("type") != "text" or b.get("text", "").strip()
+            ]
             converse_messages.append({"role": m["role"], "content": blocks})
         request = dict(
             modelId=self._model_id,

@@ -93,3 +93,18 @@ def test_agent_loop_works_through_the_bedrock_adapter():
     sent = second["messages"]
     assert "toolUse" in sent[1]["content"][0]
     assert sent[2]["content"][0]["toolResult"]["toolUseId"] == "abc"
+
+
+def test_empty_text_block_next_to_a_tool_call_is_not_sent_back():
+    """Regression: the API rejects empty text blocks, and the model can emit one before a tool call."""
+    call = tool_call("high cpu")
+    call.content.insert(0, SimpleNamespace(type="text", text=""))
+    client = ScriptedClient(call, final("Likely cause: load [1]\nNeeds human approval: yes"))
+    run_agent("x", Retriever.from_dir("docs"), client=client)
+    assistant = client.calls[1]["messages"][1]["content"]
+    assert [b["type"] for b in assistant] == ["tool_use"]
+
+
+def test_blank_final_answer_gets_a_message_not_an_empty_string():
+    client = ScriptedClient(final("   "))
+    assert run_agent("x", Retriever.from_dir("docs"), client=client).text == "The model returned no answer."

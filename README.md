@@ -34,6 +34,15 @@ The agent can only call `search_runbooks`. It never runs commands or changes any
 results and alerts as untrusted text, and stops after a fixed number of steps. Works with both the
 Anthropic API and Bedrock backends (tool calls are translated to the Bedrock Converse format).
 
+## Evals
+| Eval | Needs a key? | What it checks |
+|---|---|---|
+| `python evals/run_retrieval_eval.py` | no | the expected runbook is in the top results |
+| `python evals/run_answer_eval.py` | yes | cited answers, required facts, refusals, a prompt-injection case |
+| `python evals/run_triage_eval.py` | yes | 12 alerts: right runbook cited, required facts, ends with "Needs human approval: yes", out-of-scope alerts refused |
+
+The retrieval eval runs in CI on every push. The two model evals cost a few pence per run and are run by hand.
+
 ## Model backends
 The agent works with the Anthropic API (default) or Amazon Bedrock through the Converse API.
 Choose with an environment variable:
