@@ -18,20 +18,47 @@ class BedrockClient:
         self._model_id = model_id
         self.messages = SimpleNamespace(create=self._create)
 
-    def _create(self, *, messages, system="", max_tokens=600, **_ignored):
+    @staticmethod
+    def _to_converse_block(block) -> dict:
+        """Translate one Anthropic-style content block into a Bedrock Converse block."""
+        kind = block.get("type", "text")
+        if kind == "tool_use":
+            return {"toolUse": {"toolUseId": block["id"], "name": block["name"], "input": block["input"]}}
+        if kind == "tool_result":
+            return {"toolResult": {"toolUseId": block["tool_use_id"], "content": [{"text": str(block["content"])}]}}
+        return {"text": block.get("text", "")}
+
+    def _create(self, *, messages, system="", max_tokens=600, tools=None, **_ignored):
         # `model` from the caller is ignored: Bedrock uses its own model or inference-profile id.
-        response = self._runtime.converse(
+        converse_messages = []
+        for m in messages:
+            content = m["content"]
+            blocks = [{"text": content}] if isinstance(content, str) else [self._to_converse_block(b) for b in content]
+            converse_messages.append({"role": m["role"], "content": blocks})
+        request = dict(
             modelId=self._model_id,
             system=[{"text": system}] if system else [],
-            messages=[
-                {"role": m["role"], "content": [{"text": m["content"]}]} for m in messages
-            ],
+            messages=converse_messages,
             inferenceConfig={"maxTokens": max_tokens},
         )
+        if tools:
+            request["toolConfig"] = {"tools": [
+                {"toolSpec": {"name": t["name"], "description": t["description"],
+                              "inputSchema": {"json": t["input_schema"]}}} for t in tools
+            ]}
+        response = self._runtime.converse(**request)
         blocks = response["output"]["message"]["content"]
         usage = response.get("usage", {})
+        content = []
+        for b in blocks:
+            if "text" in b:
+                content.append(SimpleNamespace(type="text", text=b["text"]))
+            elif "toolUse" in b:
+                tu = b["toolUse"]
+                content.append(SimpleNamespace(type="tool_use", id=tu["toolUseId"], name=tu["name"], input=tu["input"]))
         return SimpleNamespace(
-            content=[SimpleNamespace(type="text", text=b["text"]) for b in blocks if "text" in b],
+            content=content,
+            stop_reason="tool_use" if response.get("stopReason") == "tool_use" else "end_turn",
             usage=SimpleNamespace(
                 input_tokens=usage.get("inputTokens", 0),
                 output_tokens=usage.get("outputTokens", 0),

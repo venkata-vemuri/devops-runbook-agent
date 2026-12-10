@@ -22,6 +22,18 @@ python -m runbook_agent.cli "Why is my pod in CrashLoopBackOff?"
 pytest
 ```
 
+## Agent and triage modes
+```bash
+# the model decides when to search the runbooks, up to 4 searches, then answers with citations
+python -m runbook_agent.cli --agent "Pod keeps restarting after a deploy"
+
+# paste a monitoring alert; get likely cause, evidence, next steps, and "needs human approval: yes"
+python -m runbook_agent.cli --triage "ALERT: CPU 95% on web-01 for 10 minutes"
+```
+The agent can only call `search_runbooks`. It never runs commands or changes anything, treats tool
+results and alerts as untrusted text, and stops after a fixed number of steps. Works with both the
+Anthropic API and Bedrock backends (tool calls are translated to the Bedrock Converse format).
+
 ## Model backends
 The agent works with the Anthropic API (default) or Amazon Bedrock through the Converse API.
 Choose with an environment variable:
@@ -43,6 +55,6 @@ live deployment used the Anthropic API first).
 - [x] Deploy to AWS with Terraform (Lambda, API Gateway, Secrets Manager, CloudWatch alarm, SNS)
 - [x] Bedrock backend behind a provider switch (code and tests; live Bedrock test pending model access)
 - [x] GitHub Actions CI (pytest, retrieval eval, terraform fmt and validate)
-- [ ] Tool-use loop (agent decides when to search) and alert-triage mode
+- [x] Tool-use loop (the model decides when to search) and alert-triage mode
 - [ ] Cost, token and latency metrics in CloudWatch
 - [ ] Hybrid retrieval (BM25 plus embeddings) measured against the evals
