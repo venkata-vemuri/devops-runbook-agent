@@ -1,4 +1,4 @@
-# devops-runbook-agent
+﻿# devops-runbook-agent
 
 A small command-line agent that answers DevOps questions from a folder of Markdown runbooks and
 cites its sources. It retrieves the most relevant sections with BM25 keyword search, then asks
@@ -56,6 +56,36 @@ only `bedrock:InvokeModel` on those ARNs. Bedrock needs model access enabled in 
 account plan that allows it (it was blocked on the AWS Free plan when this was first deployed, so the
 live deployment used the Anthropic API first).
 
+## Architecture
+```mermaid
+flowchart LR
+    C[Client] -->|POST /ask + x-access-token| G[API Gateway HTTP API]
+    G --> L[Lambda container image]
+    L -->|read token and API key| S[Secrets Manager]
+    L -->|BM25 over bundled runbooks| R[(Markdown runbooks)]
+    L -->|cited answer| M[Claude API or Bedrock]
+    L --> CW[CloudWatch logs and error alarm]
+    CW --> N[SNS email alert]
+    E[ECR immutable image tags] --> L
+```
+
+## Deployed and tested
+The agent runs as a Lambda container image behind an API Gateway HTTP API, all defined in Terraform.
+- **Auth:** every request needs an `x-access-token` header, compared in constant time against a value in Secrets Manager. A missing or wrong token returns 401 (tested live).
+- **Input limits:** the body must be JSON like `{"question": "..."}`, up to 500 characters.
+- **Immutable image tags:** the ECR repository refuses to overwrite a tag, so each deployment has its own tag. Rolling back means pointing the Lambda at the previous tag.
+- **Safe change process:** `terraform plan -var "image_tag=v2"` showed one in-place change and nothing destroyed before it was applied.
+- **Honest answers:** a question the runbooks do not cover gets "I could not find that in the docs" and related leads, not an invented answer. A question they do cover (for example CrashLoopBackOff) gets a cited answer with the first checks and common causes.
+- **Alerting:** a CloudWatch alarm on Lambda errors sends email through SNS.
+
+Build and push the Lambda image (it must be linux/amd64, and without attestation manifests, which Lambda rejects):
+```bash
+docker build -f Dockerfile.lambda --platform linux/amd64 --provenance=false --sbom=false -t runbook-agent:v2 .
+```
+The CLI `Dockerfile` is a separate image used by the CI smoke test.
+
+## Cost and token use
+Measured on live calls: a plain question used about 500 input and 250 output tokens. A triage run used about 2,350 input and 540 output tokens because the tool-use loop searches more than once. The loop stops after 4 searches, and questions are capped at 500 characters, so a single request cannot run away.
 ## Roadmap
 - [x] BM25 retrieval with citations
 - [x] MCP server for doc search
@@ -67,3 +97,4 @@ live deployment used the Anthropic API first).
 - [x] Tool-use loop (the model decides when to search) and alert-triage mode
 - [ ] Cost, token and latency metrics in CloudWatch
 - [ ] Hybrid retrieval (BM25 plus embeddings) measured against the evals
+
