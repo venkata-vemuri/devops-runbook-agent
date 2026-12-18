@@ -3,9 +3,11 @@ import base64
 import hmac
 import json
 import os
+import time
 
 from runbook_agent.agent import ask
 from runbook_agent.llm import make_client
+from runbook_agent.metrics import emit
 from runbook_agent.retriever import Retriever
 
 MAX_QUESTION_CHARS = 500
@@ -35,11 +37,13 @@ def _response(status: int, body: dict) -> dict:
 
 
 def handler(event, context, client=None, secrets=None):
+    started = time.perf_counter()
     secrets = secrets or _secrets()
 
     headers = {k.lower(): v for k, v in (event.get("headers") or {}).items()}
     supplied = headers.get("x-access-token", "")
     if not hmac.compare_digest(supplied.encode(), secrets["access_token"].encode()):
+        emit(Unauthorized=1)
         return _response(401, {"error": "unauthorized"})
 
     raw = event.get("body") or ""
@@ -48,12 +52,26 @@ def handler(event, context, client=None, secrets=None):
     try:
         question = str(json.loads(raw).get("question", "")).strip()
     except (ValueError, AttributeError):
+        emit(BadRequest=1)
         return _response(400, {"error": "body must be JSON like {\"question\": \"...\"}"})
     if not question or len(question) > MAX_QUESTION_CHARS:
+        emit(BadRequest=1)
         return _response(400, {"error": f"question must be 1-{MAX_QUESTION_CHARS} characters"})
 
     client = client or make_client(api_key=secrets.get("anthropic_api_key"))
-    answer = ask(question, _retriever, client=client)
+    try:
+        answer = ask(question, _retriever, client=client)
+    except Exception:
+        emit(ModelErrors=1)
+        raise  # unchanged behaviour: the Lambda still reports an error
+    emit(
+        Requests=1,
+        InputTokens=answer.input_tokens,
+        OutputTokens=answer.output_tokens,
+        LatencyMs=round((time.perf_counter() - started) * 1000),
+        Unanswered=int("could not find that in the docs" in answer.text.lower()),
+        SourcesCited=len(answer.sources),
+    )
     return _response(200, {
         "answer": answer.text,
         "sources": [{"source": c.source, "heading": c.heading} for c in answer.sources],
