@@ -5,5 +5,5 @@
   {"question": "How do I force unlock terraform state?", "expect_source": "terraform-state-lock.md"},
   {"question": "A server has high CPU usage and an alert fired", "expect_source": "high-cpu-alert.md"},
   {"question": "How do I find which process is using the most CPU?", "expect_source": "high-cpu-alert.md"},
-  {"question": "How do I renew an SSL certificate?", "expect_source": null}
+  {"question": "How do I renew an SSL certificate?", "expect_source": "tls-certificate-expiry.md"},  {"question": "How do I reset a forgotten laptop password?", "expect_source": null},  {"question": "How do I book a meeting room?", "expect_source": null}
 ]

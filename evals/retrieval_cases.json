@@ -1,0 +1,142 @@
+[
+ {
+  "style": "keyword",
+  "question": "ImagePullBackOff on the payments pod",
+  "expect_source": "image-pull-backoff.md"
+ },
+ {
+  "style": "keyword",
+  "question": "no space left on device on node worker-3",
+  "expect_source": "disk-full-node.md"
+ },
+ {
+  "style": "keyword",
+  "question": "x509: certificate has expired or is not yet valid",
+  "expect_source": "tls-certificate-expiry.md"
+ },
+ {
+  "style": "keyword",
+  "question": "FATAL: too many connections for role app",
+  "expect_source": "database-connection-exhaustion.md"
+ },
+ {
+  "style": "keyword",
+  "question": "dial tcp: lookup payments.internal: no such host",
+  "expect_source": "dns-resolution-failure.md"
+ },
+ {
+  "style": "keyword",
+  "question": "node status NotReady, kubelet stopped posting status",
+  "expect_source": "node-not-ready.md"
+ },
+ {
+  "style": "keyword",
+  "question": "ingress returns 502 Bad Gateway for the orders service",
+  "expect_source": "ingress-502-504.md"
+ },
+ {
+  "style": "keyword",
+  "question": "how do I run kubectl rollout undo after a bad release",
+  "expect_source": "deploy-rollback.md"
+ },
+ {
+  "style": "keyword",
+  "question": "Error acquiring the state lock",
+  "expect_source": "terraform-state-lock.md"
+ },
+ {
+  "style": "keyword",
+  "question": "pod in CrashLoopBackOff, exit code 137",
+  "expect_source": "kubernetes-crashloop.md"
+ },
+ {
+  "style": "keyword",
+  "question": "CPU 95% for 10 minutes on web-01",
+  "expect_source": "high-cpu-alert.md"
+ },
+ {
+  "style": "keyword",
+  "question": "p99 latency above 2 seconds on the api",
+  "expect_source": "high-latency.md"
+ },
+ {
+  "style": "paraphrase",
+  "question": "the container keeps dying and coming back over and over",
+  "expect_source": "kubernetes-crashloop.md"
+ },
+ {
+  "style": "paraphrase",
+  "question": "the server is running out of room to save files",
+  "expect_source": "disk-full-node.md"
+ },
+ {
+  "style": "paraphrase",
+  "question": "customers see a security warning in their browser about our site",
+  "expect_source": "tls-certificate-expiry.md"
+ },
+ {
+  "style": "paraphrase",
+  "question": "the database refuses new clients because too many are open",
+  "expect_source": "database-connection-exhaustion.md"
+ },
+ {
+  "style": "paraphrase",
+  "question": "one service cannot find another service by its name",
+  "expect_source": "dns-resolution-failure.md"
+ },
+ {
+  "style": "paraphrase",
+  "question": "one of our machines dropped out of the cluster",
+  "expect_source": "node-not-ready.md"
+ },
+ {
+  "style": "paraphrase",
+  "question": "users get an error page coming from the load balancer",
+  "expect_source": "ingress-502-504.md"
+ },
+ {
+  "style": "paraphrase",
+  "question": "pages take forever to load since this morning",
+  "expect_source": "high-latency.md"
+ },
+ {
+  "style": "paraphrase",
+  "question": "the new version is broken, how do we go back to the previous one",
+  "expect_source": "deploy-rollback.md"
+ },
+ {
+  "style": "paraphrase",
+  "question": "the infrastructure deploy job hangs because an earlier run died without letting go",
+  "expect_source": "terraform-state-lock.md"
+ },
+ {
+  "style": "paraphrase",
+  "question": "pod cannot download its container from the registry",
+  "expect_source": "image-pull-backoff.md"
+ },
+ {
+  "style": "paraphrase",
+  "question": "the processor is maxed out on the web box",
+  "expect_source": "high-cpu-alert.md"
+ },
+ {
+  "style": "paraphrase",
+  "question": "the app memory keeps growing until the platform kills it",
+  "expect_source": "kubernetes-crashloop.md"
+ },
+ {
+  "style": "paraphrase",
+  "question": "credentials were rejected when fetching the image",
+  "expect_source": "image-pull-backoff.md"
+ },
+ {
+  "style": "paraphrase",
+  "question": "the worker box is almost full and we need to clear old logs",
+  "expect_source": "disk-full-node.md"
+ },
+ {
+  "style": "paraphrase",
+  "question": "responses from the API are slow when traffic goes up",
+  "expect_source": "high-latency.md"
+ }
+]

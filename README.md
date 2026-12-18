@@ -1,4 +1,4 @@
-﻿# devops-runbook-agent
+# devops-runbook-agent
 
 A small command-line agent that answers DevOps questions from a folder of Markdown runbooks and
 cites its sources. It retrieves the most relevant sections with BM25 keyword search, then asks
@@ -98,3 +98,16 @@ Measured on live calls: a plain question used about 500 input and 250 output tok
 - [ ] Cost, token and latency metrics in CloudWatch
 - [ ] Hybrid retrieval (BM25 plus embeddings) measured against the evals
 
+
+## Retrieval evaluation
+28 questions over 12 runbooks: 12 written with the runbook's own words and 16 in plain language. Scored on whether the right runbook comes first.
+
+| Retriever | Keyword (12) | Paraphrase (16) | Right runbook first | In top 3 |
+|---|---|---|---|---|
+| BM25 | 12 | 12 | 24/28 | 27/28 |
+| Embeddings (bge-small, local) | 12 | 13 | 25/28 | 27/28 |
+| Hybrid (BM25 + embeddings, rank fusion) | 12 | 15 | 27/28 | 28/28 |
+
+Limits: a small set, and the runbooks and questions were written by the same person, so a few questions separate the rows. Hybrid is not in the deployed Lambda: it would add the embedding model and onnxruntime to the image for a gain of 3 questions.
+
+Run it: Python 3.12 or 3.13, then `pip install rank-bm25 numpy fastembed` and `python evals/run_retrieval_compare.py --embeddings --show-misses`.

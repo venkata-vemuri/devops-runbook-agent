@@ -22,5 +22,5 @@
   {"alert": "ALERT: RDS read replica lag 300 seconds on orders-db",
    "expect_source": null},
   {"alert": "ALERT: SSL certificate for api.example.com expires in 3 days",
-   "expect_source": null}
+   "expect_source": "tls-certificate-expiry.md"}
 ]
