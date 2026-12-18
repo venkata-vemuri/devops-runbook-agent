@@ -10,3 +10,4 @@ __pycache__/
 crash.log
 *access-token*
 .venv-eval/
+*.tfplan

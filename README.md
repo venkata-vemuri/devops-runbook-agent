@@ -111,3 +111,6 @@ Measured on live calls: a plain question used about 500 input and 250 output tok
 Limits: a small set, and the runbooks and questions were written by the same person, so a few questions separate the rows. Hybrid is not in the deployed Lambda: it would add the embedding model and onnxruntime to the image for a gain of 3 questions.
 
 Run it: Python 3.12 or 3.13, then `pip install rank-bm25 numpy fastembed` and `python evals/run_retrieval_compare.py --embeddings --show-misses`.
+
+## Monitoring
+Each request writes one structured log line with numbers only (never the question, the answer or the token). CloudWatch turns it into metrics: requests, input and output tokens, request time, unanswered questions, wrong-token and bad-request counts, and model failures. Terraform adds a dashboard and three alarms (p95 request time, wrong-token spikes, hourly token spend) that notify the existing alert topic.
