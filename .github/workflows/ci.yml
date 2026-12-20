@@ -1,4 +1,4 @@
-﻿name: CI
+name: CI
 on:
   push:
     branches: [main]
@@ -30,7 +30,7 @@ jobs:
       - name: Build image
         run: docker build -t runbook-agent .
       - name: Smoke test (no API key, expects the refusal path)
-        run: docker run --rm runbook-agent "How do I renew an SSL certificate?"
+        run: docker run --rm runbook-agent "How do I book a meeting room?"
 
   terraform:
     runs-on: ubuntu-latest
